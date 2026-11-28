@@ -1226,13 +1226,6 @@
         recalculate();
       });
 
-      // Quick-fill Редуциране на изтеглен кредит with available Остатък лични средства
-      applySurplusBtn.addEventListener('click', () => {
-        const surplus = Math.round(parseFloat(applySurplusBtn.dataset.surplus) || 0);
-        mortageReductionInput.value = surplus;
-        recalculate();
-      });
-
       // Clear buttons inside inputs
       document.querySelectorAll('.btn-clear').forEach(btn => {
         btn.addEventListener('click', () => {
