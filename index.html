@@ -1013,17 +1013,20 @@
       let pulseTimer = null;
 
       /**
-       * Safely parse user numeric input, stripping commas, spaces, or non-numeric characters
+       * Parse numeric input value safely, handling spaces/commas and empty strings
        */
       function parseInputNumber(inputEl) {
         if (!inputEl) return 0;
-        const raw = String(inputEl.value || '').replace(/[\s,]+/g, '').replace(/[^0-9.-]/g, '');
-        const parsed = parseFloat(raw);
+        const normalized = String(inputEl.value || '')
+          .trim()
+          .replace(/\s+/g, '')
+          .replace(',', '.');
+        const parsed = parseFloat(normalized);
         return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
       }
 
       /**
-       * Format numbers cleanly as whole integers with thousands separators and " EUR" suffix
+       * Format currency as whole numbers with thousands separator + " EUR" (e.g., 27,000 EUR)
        */
       function formatCurrency(amount) {
         const rounded = Math.round(amount);
