@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Калкулатор спестявания и ипотека</title>
+  <title>Калкулатор</title>
   <style>
     /* Reset & Box Sizing */
     *, *::before, *::after {
@@ -722,14 +722,15 @@
   <main class="container">
     <!-- Minimal Header with Export Image, Light/Dark Theme Toggle & Reset -->
     <header>
-      <h1>Калкулатор спестявания и ипотека</h1>
+      <h1>Калкулатор</h1>
       <div class="header-actions">
-        <button id="exportBtn" type="button" class="btn-header btn-export" aria-label="Запази снимка" title="Запази картата като снимка (PNG)">
+        <button id="exportBtn" type="button" class="btn-header btn-export" aria-label="Изтегли" title="Изтегли картата като снимка (PNG)">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
+            <path d="M12 15V3"></path>
+            <path d="m7 8 5-5 5 5"></path>
+            <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>
           </svg>
-          <span id="exportBtnLabel">Запази снимка</span>
+          <span id="exportBtnLabel">Изтегли</span>
         </button>
         <button id="themeToggleBtn" type="button" class="btn-header btn-theme" aria-label="Превключи тема" title="Превключи светла / тъмна тема">
           <!-- Moon icon shown in Light Mode -->
@@ -1284,19 +1285,32 @@
 
       /**
        * Self-contained high-DPI HTML5 Canvas renderer that draws ONLY #calculatorCard
-       * matching its exact rendered width & height, active theme, and live values
+       * scaled to fit the device screen dimensions while preserving card proportions
        */
       function renderCardToCanvas() {
         const rect = calculatorCard.getBoundingClientRect();
-        const width = Math.max(320, Math.round(rect.width));
-        const height = Math.max(560, Math.round(rect.height));
-        const dpr = window.devicePixelRatio || 1;
+        const cardWidth = Math.max(320, Math.round(rect.width));
+        const cardHeight = Math.max(560, Math.round(rect.height));
+
+        // Compute scale so the rendered card fits comfortably within the device screen
+        const screenW = Math.max(320, window.innerWidth || cardWidth);
+        const screenH = Math.max(480, window.innerHeight || cardHeight);
+        const maxFitW = screenW * 0.96;
+        const maxFitH = screenH * 0.96;
+        const fitScale = Math.min(1, maxFitW / cardWidth, maxFitH / cardHeight);
+
+        const targetWidth = Math.max(240, Math.round(cardWidth * fitScale));
+        const targetHeight = Math.max(360, Math.round(cardHeight * fitScale));
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
 
         const canvas = document.createElement('canvas');
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
+        canvas.width = Math.round(targetWidth * dpr);
+        canvas.height = Math.round(targetHeight * dpr);
         const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
+        ctx.scale(dpr * fitScale, dpr * fitScale);
+
+        const width = cardWidth;
+        const height = cardHeight;
 
         const isDark = currentTheme === 'dark';
         const palette = isDark
@@ -1656,8 +1670,77 @@
 
       /**
        * Export ONLY #calculatorCard as PNG named "кредитни-калкулации-YYYY-MM-DD.png"
+       * using SVG foreignObject with explicit XHTML namespace and reliable fallback
        */
-      exportBtn.addEventListener('click', () => {
+      function exportCardViaForeignObject(canvas, filename) {
+        return new Promise((resolve, reject) => {
+          try {
+            const w = canvas.width;
+            const h = canvas.height;
+            const cardClone = calculatorCard.cloneNode(true);
+            cardClone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+
+            // Replace rolling odometer digit strips with static crisp text for SVG export
+            const clonedOdometer = cardClone.querySelector('#output5Odometer');
+            if (clonedOdometer) {
+              clonedOdometer.textContent = lastFormattedMortgage || formatCurrency(0);
+            }
+
+            // Preserve current input values in cloned inputs
+            const origInputs = calculatorCard.querySelectorAll('input');
+            const clonedInputs = cardClone.querySelectorAll('input');
+            origInputs.forEach((orig, idx) => {
+              if (clonedInputs[idx]) {
+                clonedInputs[idx].setAttribute('value', orig.value);
+              }
+            });
+
+            const styleText = Array.from(document.querySelectorAll('style'))
+              .map(s => s.textContent)
+              .join('\n');
+
+            const themeAttr = currentTheme === 'dark' ? ' data-theme="dark"' : '';
+            const xhtml = [
+              `<div xmlns="http://www.w3.org/1999/xhtml"${themeAttr} style="width:${w}px;height:${h}px;display:flex;align-items:center;justify-content:center;background:transparent;">`,
+              `<style>${styleText}</style>`,
+              `<div style="width:${w}px;height:${h}px;transform-origin:top left;">${cardClone.outerHTML}</div>`,
+              `</div>`
+            ].join('');
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject xmlns="http://www.w3.org/1999/xhtml" x="0" y="0" width="${w}" height="${h}">${xhtml}</foreignObject></svg>`;
+            const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+
+            img.onload = () => {
+              try {
+                const outCanvas = document.createElement('canvas');
+                outCanvas.width = w;
+                outCanvas.height = h;
+                const outCtx = outCanvas.getContext('2d');
+                outCtx.drawImage(img, 0, 0, w, h);
+                const dataUrl = outCanvas.toDataURL('image/png');
+                URL.revokeObjectURL(url);
+                resolve(dataUrl);
+              } catch (err) {
+                URL.revokeObjectURL(url);
+                reject(err);
+              }
+            };
+
+            img.onerror = () => {
+              URL.revokeObjectURL(url);
+              reject(new Error('SVG foreignObject image load failed'));
+            };
+
+            img.src = url;
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      exportBtn.addEventListener('click', async () => {
         if (exportBtn.disabled) return;
         exportBtn.disabled = true;
         const originalText = exportBtnLabel.textContent;
@@ -1665,9 +1748,18 @@
 
         try {
           const canvas = renderCardToCanvas();
-          const dataUrl = canvas.toDataURL('image/png');
+          const filename = getExportFilename();
+          let dataUrl;
+
+          try {
+            dataUrl = await exportCardViaForeignObject(canvas, filename);
+          } catch (_err) {
+            // Clean fallback to direct 2D canvas rendering when SVG foreignObject is restricted
+            dataUrl = canvas.toDataURL('image/png');
+          }
+
           const link = document.createElement('a');
-          link.download = getExportFilename();
+          link.download = filename;
           link.href = dataUrl;
           document.body.appendChild(link);
           link.click();
