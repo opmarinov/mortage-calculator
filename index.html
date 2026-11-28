@@ -854,17 +854,6 @@
           <div id="output3" class="output-value subtotal-color">26,400 EUR</div>
         </div>
 
-        <!-- Output 4: Остатък лични средства -->
-        <div class="output-row">
-          <div class="output-info">
-            <div class="output-title-line">
-              <span class="output-title">Остатък лични средства</span>
-            </div>
-            <p id="output4StatusNote" class="output-desc" style="display: none;"></p>
-          </div>
-          <div id="output4" class="output-value text-surplus">-- EUR</div>
-        </div>
-
         <!-- Input 3: Редуциране на изтеглен кредит (Label and input on a single row) -->
         <div class="inline-input-card">
           <label for="mortageReduction" class="inline-input-label">
@@ -881,6 +870,17 @@
             />
             <button type="button" class="btn-clear" data-clear="mortageReduction" title="Изчисти" aria-label="Изчисти Редуциране на изтеглен кредит">&times;</button>
           </div>
+        </div>
+
+        <!-- Output 4: Остатък лични средства -->
+        <div class="output-row">
+          <div class="output-info">
+            <div class="output-title-line">
+              <span class="output-title">Остатък лични средства</span>
+            </div>
+            <p id="output4StatusNote" class="output-desc" style="display: none;"></p>
+          </div>
+          <div id="output4" class="output-value text-surplus">-- EUR</div>
         </div>
 
         <!-- Output 5: Финален кредит (With Rolling Odometer Slot Animation) -->
@@ -1167,9 +1167,8 @@
 
         if (roundedLeftovers > 0) {
           output4El.className = 'output-value text-surplus';
-          output4StatusNote.textContent = 'Наличен остатък';
-          output4StatusNote.className = 'output-desc text-surplus';
-          output4StatusNote.style.display = 'block';
+          output4StatusNote.textContent = '';
+          output4StatusNote.style.display = 'none';
         } else if (roundedLeftovers < 0) {
           output4El.className = 'output-value text-shortfall';
           output4StatusNote.textContent = `Недостиг: ${formatCurrency(Math.abs(roundedLeftovers))}`;
@@ -1430,8 +1429,8 @@
         const gapY = 10;
         const rowA_H = Math.round(availH * 0.145);
         const subRowH = Math.round(availH * 0.095);
-        const leftRowH = Math.round(availH * 0.115);
         const redRowH = Math.round(availH * 0.115);
+        const leftRowH = Math.round(availH * 0.115);
         const mortH = Math.round(availH * 0.14);
         const monthH = Math.max(128, availH - (rowA_H + subRowH + leftRowH + redRowH + mortH + gapY * 5));
 
@@ -1482,36 +1481,7 @@
         ctx.fillText(output3El.textContent, padX + innerW - 16 - sub3W, curY + subRowH / 2 + 5);
         curY += subRowH + gapY;
 
-        // Row 3: Output 4 (Остатък лични средства)
-        roundRectPath(ctx, padX, curY, innerW, leftRowH, 14);
-        ctx.fillStyle = palette.tileBg;
-        ctx.fill();
-        ctx.strokeStyle = palette.border;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        const isSurplus = output4El.classList.contains('text-surplus');
-        const isShortfall = output4El.classList.contains('text-shortfall');
-        const statusColor = isSurplus ? palette.surplusText : (isShortfall ? palette.shortfallText : palette.exactText);
-
-        ctx.fillStyle = palette.textPrimary;
-        ctx.font = `600 14px ${sansFont}`;
-        if (output4StatusNote.style.display !== 'none' && output4StatusNote.textContent) {
-          ctx.fillText('Остатък лични средства', padX + 16, curY + 25);
-          ctx.fillStyle = statusColor;
-          ctx.font = `500 11px ${sansFont}`;
-          ctx.fillText(output4StatusNote.textContent, padX + 16, curY + 42);
-        } else {
-          ctx.fillText('Остатък лични средства', padX + 16, curY + leftRowH / 2 + 5);
-        }
-
-        ctx.fillStyle = statusColor;
-        ctx.font = `700 16px ${monoFont}`;
-        const out4W = ctx.measureText(output4El.textContent).width;
-        ctx.fillText(output4El.textContent, padX + innerW - 16 - out4W, curY + leftRowH / 2 + 5);
-        curY += leftRowH + gapY;
-
-        // Row 4: Input 3 (Редуциране на изтеглен кредит on one row with input box)
+        // Row 3: Input 3 (Редуциране на изтеглен кредит on one row with input box)
         roundRectPath(ctx, padX, curY, innerW, redRowH, 16);
         ctx.fillStyle = palette.tileBg;
         ctx.fill();
@@ -1541,6 +1511,35 @@
         ctx.font = `700 14.5px ${monoFont}`;
         ctx.fillText(formatCurrency(parseInputNumber(mortageReductionInput)), redBoxX + 12, redBoxY + 22);
         curY += redRowH + gapY;
+
+        // Row 4: Output 4 (Остатък лични средства)
+        roundRectPath(ctx, padX, curY, innerW, leftRowH, 14);
+        ctx.fillStyle = palette.tileBg;
+        ctx.fill();
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const isSurplus = output4El.classList.contains('text-surplus');
+        const isShortfall = output4El.classList.contains('text-shortfall');
+        const statusColor = isSurplus ? palette.surplusText : (isShortfall ? palette.shortfallText : palette.exactText);
+
+        ctx.fillStyle = palette.textPrimary;
+        ctx.font = `600 14px ${sansFont}`;
+        if (output4StatusNote.style.display !== 'none' && output4StatusNote.textContent) {
+          ctx.fillText('Остатък лични средства', padX + 16, curY + 25);
+          ctx.fillStyle = statusColor;
+          ctx.font = `500 11px ${sansFont}`;
+          ctx.fillText(output4StatusNote.textContent, padX + 16, curY + 42);
+        } else {
+          ctx.fillText('Остатък лични средства', padX + 16, curY + leftRowH / 2 + 5);
+        }
+
+        ctx.fillStyle = statusColor;
+        ctx.font = `700 16px ${monoFont}`;
+        const out4W = ctx.measureText(output4El.textContent).width;
+        ctx.fillText(output4El.textContent, padX + innerW - 16 - out4W, curY + leftRowH / 2 + 5);
+        curY += leftRowH + gapY;
 
         // Row 5: Output 5 (Финален кредит)
         const mortGrad = ctx.createLinearGradient(padX, curY, padX + innerW, curY + mortH);
