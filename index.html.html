@@ -334,13 +334,15 @@
 
     /* Inline Input Card inside Outputs Flow */
     .inline-input-card {
-      padding: 1.125rem;
+      padding: 0.95rem 1.125rem;
       background: var(--inline-card-bg);
       border: 1.5px dashed rgba(99, 102, 241, 0.42);
       border-radius: 1.125rem;
       display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
       transition: border-color 0.2s ease, background 0.2s ease;
     }
 
@@ -350,24 +352,26 @@
       background: var(--inline-card-focus-bg);
     }
 
-    .inline-input-header {
+    .inline-input-label {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .inline-input-header label {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-size: 0.9375rem;
+      font-size: 0.925rem;
       font-weight: 600;
       color: var(--text-primary);
       margin-bottom: 0;
       text-transform: none;
       letter-spacing: normal;
+      flex: 1 1 180px;
+    }
+
+    .inline-input-control {
+      flex: 0 1 210px;
+      min-width: 155px;
+    }
+
+    .inline-input-control input {
+      padding: 0.62rem 2.25rem 0.62rem 0.78rem;
+      font-size: 0.98rem;
     }
 
     /* Outputs Section */
@@ -378,34 +382,39 @@
       gap: 0.875rem;
     }
 
-    /* Side-by-Side 2-Column Row for Output 1 & Output 2 */
-    .outputs-split-row {
+    /* Single 3-Column Horizontal Row for Самоучастие, Такси банка & Такси агенция */
+    .outputs-triple-row {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
-    }
-
-    @media (max-width: 359px) {
-      .outputs-split-row {
-        grid-template-columns: 1fr;
-      }
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
     }
 
     .output-tile {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.55rem;
-      padding: 0.95rem 1rem;
+      gap: 0.5rem;
+      padding: 0.85rem 0.8rem;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 1rem;
+      min-width: 0;
       transition: border-color 0.2s ease, background 0.25s ease;
+    }
+
+    .output-tile .output-title {
+      font-size: 0.84rem;
+    }
+
+    .output-tile .output-desc {
+      font-size: 0.69rem;
+      line-height: 1.3;
     }
 
     .output-tile .output-value {
       text-align: left;
-      font-size: 1.05rem;
+      font-size: clamp(0.84rem, 2.5vw, 0.98rem);
+      white-space: nowrap;
     }
 
     .output-row {
@@ -799,9 +808,9 @@
       <!-- OUTPUTS (in exact order) -->
       <div class="outputs-section">
 
-        <!-- OUTPUT 1 & OUTPUT 2 IN ONE ROW -->
-        <div class="outputs-split-row">
-          <!-- Output 1: Самоучастие (10% of Input 1) -->
+        <!-- SINGLE ROW: Самоучастие (10%), Такси банка (4%), Такси агенция (3.6%) -->
+        <div class="outputs-triple-row">
+          <!-- Самоучастие (10% of Input 1) -->
           <div class="output-tile">
             <div class="output-info">
               <div class="output-title-line">
@@ -812,26 +821,37 @@
             <div id="output1" class="output-value">15,000 EUR</div>
           </div>
 
-          <!-- Output 2: Такси банка и агенция (8% of Input 1) -->
+          <!-- Такси банка (4% of Input 1) -->
           <div class="output-tile">
             <div class="output-info">
               <div class="output-title-line">
-                <span class="output-title">Такси банка и агенция</span>
+                <span class="output-title">Такси банка</span>
               </div>
-              <p class="output-desc">8% oт цената на апартамента</p>
+              <p class="output-desc">4% от цената на апартамента</p>
             </div>
-            <div id="output2" class="output-value">12,000 EUR</div>
+            <div id="outputBankFee" class="output-value">6,000 EUR</div>
+          </div>
+
+          <!-- Такси агенция (3.6% of Input 1) -->
+          <div class="output-tile">
+            <div class="output-info">
+              <div class="output-title-line">
+                <span class="output-title">Такси агенция</span>
+              </div>
+              <p class="output-desc">3.6% от цената на апартамента</p>
+            </div>
+            <div id="outputAgencyFee" class="output-value">5,400 EUR</div>
           </div>
         </div>
 
-        <!-- Output 3: Самоучастие + такси (Output 1 + Output 2, NO subtext) -->
+        <!-- Output 3: Самоучастие + такси (Самоучастие + Такси банка + Такси агенция, NO subtext) -->
         <div class="output-row highlight-subtotal">
           <div class="output-info">
             <div class="output-title-line">
               <span class="output-title">Самоучастие + такси</span>
             </div>
           </div>
-          <div id="output3" class="output-value subtotal-color">27,000 EUR</div>
+          <div id="output3" class="output-value subtotal-color">26,400 EUR</div>
         </div>
 
         <!-- Output 4: Остатък лични средства -->
@@ -840,25 +860,17 @@
             <div class="output-title-line">
               <span class="output-title">Остатък лични средства</span>
             </div>
-            <p id="output4Desc" class="output-desc">Лични средства минус Самоучастие + такси</p>
+            <p id="output4StatusNote" class="output-desc" style="display: none;"></p>
           </div>
-          <div style="text-align: right; flex-shrink: 0;">
-            <div id="output4" class="output-value text-surplus">8,000 EUR</div>
-            <span id="output4Badge" class="status-pill status-surplus">8,000 EUR наличен остатък</span>
-          </div>
+          <div id="output4" class="output-value text-surplus">-- EUR</div>
         </div>
 
-        <!-- Input 3: Редуциране на изтеглен кредит (Placed directly under Output 4) -->
+        <!-- Input 3: Редуциране на изтеглен кредит (Label and input on a single row) -->
         <div class="inline-input-card">
-          <div class="inline-input-header">
-            <label for="mortageReduction">
-              <span>Редуциране на изтеглен кредит</span>
-            </label>
-            <button type="button" id="applySurplusBtn" class="chip chip-accent">
-              Използвай целия остатък (8,000 EUR)
-            </button>
-          </div>
-          <div class="input-wrapper">
+          <label for="mortageReduction" class="inline-input-label">
+            <span>Редуциране на изтеглен кредит</span>
+          </label>
+          <div class="input-wrapper inline-input-control">
             <input
               id="mortageReduction"
               type="text"
@@ -982,15 +994,14 @@
       const mortageReductionInput = document.getElementById('mortageReduction');
       const yearSwitchBtns = document.querySelectorAll('.years-switch-btn');
       const interestRateInput = document.getElementById('interestRate');
-      const applySurplusBtn = document.getElementById('applySurplusBtn');
       const resetBtn = document.getElementById('resetBtn');
 
       const output1El = document.getElementById('output1');
-      const output2El = document.getElementById('output2');
+      const outputBankFeeEl = document.getElementById('outputBankFee');
+      const outputAgencyFeeEl = document.getElementById('outputAgencyFee');
       const output3El = document.getElementById('output3');
       const output4El = document.getElementById('output4');
-      const output4Desc = document.getElementById('output4Desc');
-      const output4Badge = document.getElementById('output4Badge');
+      const output4StatusNote = document.getElementById('output4StatusNote');
 
       const output5Card = document.getElementById('output5Card');
       const output5Odometer = document.getElementById('output5Odometer');
@@ -1121,11 +1132,14 @@
         // Output 1: Самоучастие = 10% of Input 1
         const personalShare = apartmentPrice * 0.10;
 
-        // Output 2: Такси банка и агенция = 8% of Input 1
-        const extraFees = apartmentPrice * 0.08;
+        // Такси банка = 4% of Input 1
+        const bankFee = apartmentPrice * 0.04;
 
-        // Output 3: Самоучастие + такси = Output 1 + Output 2
-        const personalShareAndFees = personalShare + extraFees;
+        // Такси агенция = 3.6% of Input 1
+        const agencyFee = apartmentPrice * 0.036;
+
+        // Output 3: Самоучастие + такси = Самоучастие (10%) + Такси банка (4%) + Такси агенция (3.6%) = 17.6%
+        const personalShareAndFees = personalShare + bankFee + agencyFee;
 
         // Base surplus before Mortage reduction
         const baseSurplus = moneyToInvest - personalShareAndFees;
@@ -1141,7 +1155,8 @@
 
         // Update DOM
         output1El.textContent = formatCurrency(personalShare);
-        output2El.textContent = formatCurrency(extraFees);
+        outputBankFeeEl.textContent = formatCurrency(bankFee);
+        outputAgencyFeeEl.textContent = formatCurrency(agencyFee);
         output3El.textContent = formatCurrency(personalShareAndFees);
         output4El.textContent = formatCurrency(investmentLeftovers);
 
@@ -1149,33 +1164,17 @@
 
         if (roundedLeftovers > 0) {
           output4El.className = 'output-value text-surplus';
-          output4Badge.textContent = `${formatCurrency(roundedLeftovers)} наличен остатък`;
-          output4Badge.className = 'status-pill status-surplus';
-          output4Desc.textContent = mortageReduction > 0
-            ? 'Остатък след редуциране на кредита'
-            : 'Лични средства минус Самоучастие + такси';
+          output4StatusNote.textContent = 'Наличен остатък';
+          output4StatusNote.className = 'output-desc text-surplus';
+          output4StatusNote.style.display = 'block';
         } else if (roundedLeftovers < 0) {
           output4El.className = 'output-value text-shortfall';
-          output4Badge.textContent = `${formatCurrency(Math.abs(roundedLeftovers))} недостиг`;
-          output4Badge.className = 'status-pill status-shortfall';
-          output4Desc.textContent = mortageReduction > 0
-            ? 'Необходими допълнителни средства при тази редукция'
-            : 'Лични средства минус Самоучастие + такси';
+          output4StatusNote.textContent = `Недостиг: ${formatCurrency(Math.abs(roundedLeftovers))}`;
+          output4StatusNote.className = 'output-desc text-shortfall';
+          output4StatusNote.style.display = 'block';
         } else {
           output4El.className = 'output-value text-exact';
-          output4Badge.textContent = 'Точен баланс';
-          output4Badge.className = 'status-pill status-exact';
-          output4Desc.textContent = 'Лични средства минус Самоучастие + такси';
-        }
-
-        // Show 1-click "Използвай целия остатък" button whenever positive surplus exists
-        const availableSurplus = Math.max(0, Math.round(baseSurplus));
-        if (availableSurplus > 0 && Math.round(mortageReduction) !== availableSurplus) {
-          applySurplusBtn.style.display = 'inline-flex';
-          applySurplusBtn.textContent = `Използвай целия остатък (${formatCurrency(availableSurplus)})`;
-          applySurplusBtn.dataset.surplus = availableSurplus;
-        } else {
-          applySurplusBtn.style.display = 'none';
+          output4StatusNote.style.display = 'none';
         }
 
         // Update Output 5 with odometer animation
@@ -1285,23 +1284,29 @@
 
       /**
        * Self-contained high-DPI HTML5 Canvas renderer that draws ONLY #calculatorCard
-       * scaled to fit the device screen dimensions while preserving card proportions
+       * at a well-proportioned width (>= 480px) so mobile exports never wrap or clip text,
+       * while scaling smoothly to fit within device screen bounds
        */
       function renderCardToCanvas() {
         const rect = calculatorCard.getBoundingClientRect();
-        const cardWidth = Math.max(320, Math.round(rect.width));
-        const cardHeight = Math.max(560, Math.round(rect.height));
+        const measuredW = Math.round(rect.width) || 540;
+        const measuredH = Math.round(rect.height) || 740;
 
-        // Compute scale so the rendered card fits comfortably within the device screen
+        // Ensure logical export card width is at least 480px so labels and EUR values stay on single lines on phones
+        const cardWidth = Math.max(480, Math.min(580, measuredW < 480 ? 480 : measuredW));
+        const aspectRatio = measuredH / Math.max(320, measuredW);
+        const cardHeight = Math.max(660, Math.round(cardWidth * Math.max(1.15, Math.min(1.55, aspectRatio))));
+
+        // Compute scale so exported image fits cleanly within device screen dimensions
         const screenW = Math.max(320, window.innerWidth || cardWidth);
         const screenH = Math.max(480, window.innerHeight || cardHeight);
-        const maxFitW = screenW * 0.96;
-        const maxFitH = screenH * 0.96;
-        const fitScale = Math.min(1, maxFitW / cardWidth, maxFitH / cardHeight);
+        const maxFitW = Math.max(320, screenW * 0.96);
+        const maxFitH = Math.max(480, screenH * 0.96);
+        const fitScale = Math.min(1.25, maxFitW / cardWidth, maxFitH / cardHeight);
 
-        const targetWidth = Math.max(240, Math.round(cardWidth * fitScale));
-        const targetHeight = Math.max(360, Math.round(cardHeight * fitScale));
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const targetWidth = Math.max(320, Math.round(cardWidth * fitScale));
+        const targetHeight = Math.max(480, Math.round(cardHeight * fitScale));
+        const dpr = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 2));
 
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(targetWidth * dpr);
@@ -1397,6 +1402,8 @@
         const innerW = width - padX * 2;
         const colGap = 14;
         const halfW = (innerW - colGap) / 2;
+        const tripleGap = 10;
+        const thirdW = (innerW - tripleGap * 2) / 3;
 
         // Draw Input 1 & Input 2 Boxes
         const topInputs = [
@@ -1422,24 +1429,25 @@
         });
 
         // Calculate proportional vertical layout for outputs inside remaining card height
-        let curY = stripH + 18;
-        const availH = height - curY - 18;
-        const gapY = 12;
-        const tileH = Math.round(availH * 0.145);
-        const rowH = Math.round(availH * 0.115);
-        const leftRowH = Math.round(availH * 0.13);
-        const redRowH = Math.round(availH * 0.145);
-        const mortH = Math.round(availH * 0.145);
-        const monthH = availH - (tileH + rowH + leftRowH + redRowH + mortH + gapY * 5);
+        let curY = stripH + 16;
+        const availH = height - curY - 16;
+        const gapY = 10;
+        const rowA_H = Math.round(availH * 0.145);
+        const subRowH = Math.round(availH * 0.095);
+        const leftRowH = Math.round(availH * 0.115);
+        const redRowH = Math.round(availH * 0.115);
+        const mortH = Math.round(availH * 0.14);
+        const monthH = Math.max(128, availH - (rowA_H + subRowH + leftRowH + redRowH + mortH + gapY * 5));
 
-        // Row 1: Output 1 & Output 2
-        const splitOutputs = [
-          { title: 'Самоучастие', sub: '10% от цената на апартамента', val: output1El.textContent, x: padX },
-          { title: 'Такси банка и агенция', sub: '8% oт цената на апартамента', val: output2El.textContent, x: padX + halfW + colGap }
+        // Single 3-Column Row: Самоучастие (10%), Такси банка (4%), Такси агенция (3.6%)
+        const topOutputTiles = [
+          { title: 'Самоучастие', sub: '10% от цената', val: output1El.textContent, x: padX },
+          { title: 'Такси банка', sub: '4% от цената', val: outputBankFeeEl.textContent, x: padX + thirdW + tripleGap },
+          { title: 'Такси агенция', sub: '3.6% от цената', val: outputAgencyFeeEl.textContent, x: padX + (thirdW + tripleGap) * 2 }
         ];
 
-        splitOutputs.forEach(tile => {
-          roundRectPath(ctx, tile.x, curY, halfW, tileH, 14);
+        topOutputTiles.forEach(tile => {
+          roundRectPath(ctx, tile.x, curY, thirdW, rowA_H, 14);
           ctx.fillStyle = palette.tileBg;
           ctx.fill();
           ctx.strokeStyle = palette.border;
@@ -1447,21 +1455,21 @@
           ctx.stroke();
 
           ctx.fillStyle = palette.textPrimary;
-          ctx.font = `600 13px ${sansFont}`;
-          ctx.fillText(tile.title, tile.x + 14, curY + 23);
+          ctx.font = `600 12px ${sansFont}`;
+          ctx.fillText(tile.title, tile.x + 11, curY + 21);
 
           ctx.fillStyle = palette.textMuted;
-          ctx.font = `400 10.5px ${sansFont}`;
-          ctx.fillText(tile.sub, tile.x + 14, curY + 39);
+          ctx.font = `400 10px ${sansFont}`;
+          ctx.fillText(tile.sub, tile.x + 11, curY + 36);
 
           ctx.fillStyle = palette.textPrimary;
-          ctx.font = `700 15px ${monoFont}`;
-          ctx.fillText(tile.val, tile.x + 14, curY + tileH - 13);
+          ctx.font = `700 13px ${monoFont}`;
+          ctx.fillText(tile.val, tile.x + 11, curY + rowA_H - 12);
         });
-        curY += tileH + gapY;
+        curY += rowA_H + gapY;
 
-        // Row 2: Output 3 (Самоучастие + такси, NO subtext)
-        roundRectPath(ctx, padX, curY, innerW, rowH, 14);
+        // Row 2: Самоучастие + такси (NO subtext)
+        roundRectPath(ctx, padX, curY, innerW, subRowH, 14);
         ctx.fillStyle = palette.subtotalBg;
         ctx.fill();
         ctx.strokeStyle = palette.subtotalBorder;
@@ -1469,14 +1477,14 @@
         ctx.stroke();
 
         ctx.fillStyle = palette.textPrimary;
-        ctx.font = `600 14px ${sansFont}`;
-        ctx.fillText('Самоучастие + такси', padX + 16, curY + rowH / 2 + 5);
+        ctx.font = `600 13.5px ${sansFont}`;
+        ctx.fillText('Самоучастие + такси', padX + 16, curY + subRowH / 2 + 5);
 
         ctx.fillStyle = palette.subtotalText;
-        ctx.font = `700 16px ${monoFont}`;
-        const out3W = ctx.measureText(output3El.textContent).width;
-        ctx.fillText(output3El.textContent, padX + innerW - 16 - out3W, curY + rowH / 2 + 6);
-        curY += rowH + gapY;
+        ctx.font = `700 15.5px ${monoFont}`;
+        const sub3W = ctx.measureText(output3El.textContent).width;
+        ctx.fillText(output3El.textContent, padX + innerW - 16 - sub3W, curY + subRowH / 2 + 5);
+        curY += subRowH + gapY;
 
         // Row 3: Output 4 (Остатък лични средства)
         roundRectPath(ctx, padX, curY, innerW, leftRowH, 14);
@@ -1486,40 +1494,28 @@
         ctx.lineWidth = 1;
         ctx.stroke();
 
+        const isSurplus = output4El.classList.contains('text-surplus');
+        const isShortfall = output4El.classList.contains('text-shortfall');
+        const statusColor = isSurplus ? palette.surplusText : (isShortfall ? palette.shortfallText : palette.exactText);
+
         ctx.fillStyle = palette.textPrimary;
         ctx.font = `600 14px ${sansFont}`;
-        ctx.fillText('Остатък лични средства', padX + 16, curY + 26);
-
-        ctx.fillStyle = palette.textMuted;
-        ctx.font = `400 11px ${sansFont}`;
-        ctx.fillText(output4Desc.textContent, padX + 16, curY + 44);
-
-        const isSurplus = output4Badge.classList.contains('status-surplus');
-        const isShortfall = output4Badge.classList.contains('status-shortfall');
-        const statusColor = isSurplus ? palette.surplusText : (isShortfall ? palette.shortfallText : palette.exactText);
-        const badgeBg = isSurplus ? palette.surplusBg : (isShortfall ? palette.shortfallBg : palette.exactBg);
+        if (output4StatusNote.style.display !== 'none' && output4StatusNote.textContent) {
+          ctx.fillText('Остатък лични средства', padX + 16, curY + 25);
+          ctx.fillStyle = statusColor;
+          ctx.font = `500 11px ${sansFont}`;
+          ctx.fillText(output4StatusNote.textContent, padX + 16, curY + 42);
+        } else {
+          ctx.fillText('Остатък лични средства', padX + 16, curY + leftRowH / 2 + 5);
+        }
 
         ctx.fillStyle = statusColor;
         ctx.font = `700 16px ${monoFont}`;
         const out4W = ctx.measureText(output4El.textContent).width;
-        ctx.fillText(output4El.textContent, padX + innerW - 16 - out4W, curY + 27);
-
-        const badgeText = output4Badge.textContent.toUpperCase();
-        ctx.font = `700 9.5px ${sansFont}`;
-        const badgeTextW = ctx.measureText(badgeText).width;
-        const badgeW = badgeTextW + 16;
-        const badgeH = 18;
-        const badgeX = padX + innerW - 16 - badgeW;
-        const badgeY = curY + 34;
-
-        roundRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 9);
-        ctx.fillStyle = badgeBg;
-        ctx.fill();
-        ctx.fillStyle = statusColor;
-        ctx.fillText(badgeText, badgeX + 8, badgeY + 12.5);
+        ctx.fillText(output4El.textContent, padX + innerW - 16 - out4W, curY + leftRowH / 2 + 5);
         curY += leftRowH + gapY;
 
-        // Row 4: Input 3 (Редуциране на изтеглен кредит)
+        // Row 4: Input 3 (Редуциране на изтеглен кредит on one row with input box)
         roundRectPath(ctx, padX, curY, innerW, redRowH, 16);
         ctx.fillStyle = palette.tileBg;
         ctx.fill();
@@ -1532,9 +1528,13 @@
 
         ctx.fillStyle = palette.textPrimary;
         ctx.font = `600 13.5px ${sansFont}`;
-        ctx.fillText('Редуциране на изтеглен кредит', padX + 16, curY + 24);
+        ctx.fillText('Редуциране на изтеглен кредит', padX + 16, curY + redRowH / 2 + 5);
 
-        roundRectPath(ctx, padX + 16, curY + 33, innerW - 32, 36, 10);
+        const redBoxW = 165;
+        const redBoxH = 34;
+        const redBoxX = padX + innerW - 16 - redBoxW;
+        const redBoxY = curY + (redRowH - redBoxH) / 2;
+        roundRectPath(ctx, redBoxX, redBoxY, redBoxW, redBoxH, 10);
         ctx.fillStyle = palette.inputBg;
         ctx.fill();
         ctx.strokeStyle = palette.inputBorder;
@@ -1542,8 +1542,8 @@
         ctx.stroke();
 
         ctx.fillStyle = palette.textPrimary;
-        ctx.font = `700 15px ${monoFont}`;
-        ctx.fillText(formatCurrency(parseInputNumber(mortageReductionInput)), padX + 28, curY + 56);
+        ctx.font = `700 14.5px ${monoFont}`;
+        ctx.fillText(formatCurrency(parseInputNumber(mortageReductionInput)), redBoxX + 12, redBoxY + 22);
         curY += redRowH + gapY;
 
         // Row 5: Output 5 (Финален кредит)
@@ -1677,13 +1677,26 @@
           try {
             const w = canvas.width;
             const h = canvas.height;
+            const logicalW = Math.max(480, Math.min(580, Math.round(calculatorCard.getBoundingClientRect().width) || 520));
+            const logicalH = Math.max(660, Math.round(calculatorCard.getBoundingClientRect().height) || 740);
+            const scaleToExport = Math.min(w / logicalW, h / logicalH);
+
             const cardClone = calculatorCard.cloneNode(true);
             cardClone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+            cardClone.style.width = `${logicalW}px`;
+            // Force multi-column grid layouts inside exported clone so mobile screens never squeeze tiles
+            cardClone.querySelectorAll('.inputs-section').forEach(gridEl => {
+              gridEl.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+            });
+            cardClone.querySelectorAll('.outputs-triple-row').forEach(gridEl => {
+              gridEl.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+            });
 
             // Replace rolling odometer digit strips with static crisp text for SVG export
             const clonedOdometer = cardClone.querySelector('#output5Odometer');
             if (clonedOdometer) {
               clonedOdometer.textContent = lastFormattedMortgage || formatCurrency(0);
+              clonedOdometer.style.whiteSpace = 'nowrap';
             }
 
             // Preserve current input values in cloned inputs
@@ -1701,9 +1714,9 @@
 
             const themeAttr = currentTheme === 'dark' ? ' data-theme="dark"' : '';
             const xhtml = [
-              `<div xmlns="http://www.w3.org/1999/xhtml"${themeAttr} style="width:${w}px;height:${h}px;display:flex;align-items:center;justify-content:center;background:transparent;">`,
+              `<div xmlns="http://www.w3.org/1999/xhtml"${themeAttr} style="width:${w}px;height:${h}px;display:flex;align-items:flex-start;justify-content:flex-start;background:transparent;">`,
               `<style>${styleText}</style>`,
-              `<div style="width:${w}px;height:${h}px;transform-origin:top left;">${cardClone.outerHTML}</div>`,
+              `<div style="width:${logicalW}px;transform:scale(${scaleToExport});transform-origin:top left;">${cardClone.outerHTML}</div>`,
               `</div>`
             ].join('');
 
